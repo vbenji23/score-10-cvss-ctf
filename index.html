@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Score 10.0 — CTF CVSS</title>
+<style>
+:root{--bg:#0b0f14;--panel:#121820;--panel2:#18202b;--line:#243041;--text:#e6edf3;--muted:#8b98a8;--accent:#f5a524;--crit:#ff4d5e;--high:#ff8a3d;--ok:#3fb950;--blue:#79c0ff;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 var(--sans)}
+header{display:flex;align-items:center;gap:18px;padding:12px 22px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,#1a0d12,#0b0f14 55%);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.logo{font:800 21px var(--mono);letter-spacing:.5px}.logo b{color:var(--crit)}
+.sub{color:var(--muted);font-size:12.5px}
+.prog{margin-left:auto;display:flex;align-items:center;gap:12px;font:13px var(--mono);flex-wrap:wrap}
+.bar{width:150px;height:8px;background:var(--panel2);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--crit));width:0;transition:width .4s}
+.submit{display:flex;gap:6px}.submit input{width:230px}
+input,textarea,select{background:#080b10;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:13px var(--mono)}
+input:focus{outline:1px solid var(--accent);border-color:var(--accent)}
+button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px 13px;font:600 13px var(--sans);cursor:pointer}
+button:hover{border-color:var(--accent)}button.pri{background:var(--accent);color:#1d1400;border-color:var(--accent)}
+button.sel{background:#2a1f08;border-color:var(--accent);color:var(--accent)}
+.wrap{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 60px)}
+nav{border-right:1px solid var(--line);padding:14px 12px;overflow:auto}
+nav h4{margin:6px 8px 10px;font:600 11px var(--mono);letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
+.ch{display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid transparent;border-radius:8px;cursor:pointer;margin-bottom:3px}
+.ch:hover{background:var(--panel)}.ch.on{background:var(--panel);border-color:var(--line)}
+.ch .n{font:700 12px var(--mono);color:var(--muted);width:20px;text-align:center}
+.ch .t{flex:1;font-size:14px;line-height:1.25}.ch .t small{display:block;color:var(--muted);font-size:11.5px}
+.ch .p{font:700 11px var(--mono);color:var(--muted)}.ch.done .n{color:var(--ok)}
+main{padding:26px 34px 70px;max-width:1000px;width:100%}
+h1{font-size:25px;margin:2px 0 6px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tag{font:600 11.5px var(--mono);padding:3px 8px;border-radius:5px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.tag.c{color:var(--crit);border-color:#5a1f27;background:#1f0d11}.tag.h{color:var(--high);border-color:#5a3517;background:#1f140b}
+.story{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:14px 18px;white-space:pre-wrap}
+.cve{margin-top:12px;font-size:13px;color:var(--muted);background:#0e1319;border:1px dashed var(--line);border-radius:8px;padding:10px 14px}
+.cve b{color:var(--text);font-family:var(--mono)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-top:14px}
+.ask{font-weight:600;margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vec{font:13px var(--mono);color:var(--blue);word-break:break-all}
+.score{font:800 38px var(--mono)}
+.metric{display:grid;grid-template-columns:200px 1fr;gap:8px;align-items:center;margin-bottom:6px}
+.metric>span{font-size:13px;color:var(--muted)}.metric .row button{padding:5px 9px;font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--panel2);cursor:pointer;position:relative;font-size:13.5px}
+.card:hover{border-color:var(--accent)}.card.picked{opacity:.4}
+.card .rk{position:absolute;top:8px;right:10px;font:800 18px var(--mono);color:var(--accent)}
+.card h5{margin:0 0 6px;font:700 13px var(--mono)}
+.opt{display:block;padding:10px 13px;border:1px solid var(--line);border-radius:7px;margin:7px 0;cursor:pointer}
+.opt:hover{border-color:var(--accent)}.opt.pick{border-color:var(--accent);background:#2a1f08}
+.mbtns button{font-family:var(--mono)}
+.flag{margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-radius:8px;background:#0d1f12;border:1px solid #23552f}
+.flag code{font-size:14px;color:var(--ok);background:#081409;padding:3px 8px;border-radius:4px;border:1px solid #23552f}
+.err{color:var(--crit)}.ok{color:var(--ok)}
+.hint{margin-top:8px}.hint summary{cursor:pointer;color:var(--muted);font-size:13px}
+.hint div{padding:8px 12px;margin-top:6px;border-radius:6px;background:var(--panel2);font-size:13.5px}
+.lesson{margin-top:18px;padding:12px 16px;border-radius:8px;background:#0e1620;border:1px solid #1f3a5a;font-size:14px}
+.lesson b{color:var(--blue)}
+.toast{position:fixed;bottom:22px;right:22px;padding:12px 18px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);font-weight:600;z-index:20;transition:opacity .3s}
+.toast.good{border-color:var(--ok);color:var(--ok)}.toast.bad{border-color:var(--crit);color:var(--crit)}
+.final{margin-top:18px;padding:22px;border-radius:10px;border:1px solid var(--crit);background:radial-gradient(circle at top left,#2a0d14,#0b0f14 70%);text-align:center}
+.final .big{font:800 52px var(--mono);color:var(--crit)}
+.home ul{padding-left:20px}.home li{margin:5px 0}
+code{font-family:var(--mono);background:#0a0e13;padding:1px 5px;border-radius:4px;border:1px solid var(--line);font-size:.92em}
+pre{background:#06090d;border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:12.5px/1.5 var(--mono);white-space:pre-wrap;word-break:break-word}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}nav{border-right:0;border-bottom:1px solid var(--line);max-height:230px}main{padding:18px}.metric{grid-template-columns:1fr}.submit input{width:160px}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="logo">SCORE <b>10.0</b></div><div class="sub">CERT-Vigie · semaine du Patch Tuesday</div></div>
+  <div class="prog">
+    <span id="pts">0 pts</span><div class="bar"><i id="barI"></i></div><span id="cnt">0/10</span>
+    <form class="submit" id="subF"><input id="subI" placeholder="SCORE{...}" autocomplete="off" spellcheck="false"><button class="pri">Valider</button></form>
+  </div>
+</header>
+<div class="wrap"><nav id="nav"></nav><main id="main"></main></div>
+<script>
+/* ===== SHA-256 pur JS (marche en file://) ===== */
+const SK=[],SH=[];(function(){let n=2,c=0;const fr=x=>((x-Math.floor(x))*4294967296)>>>0;
+ while(c<64){let p=true;for(let i=2;i*i<=n;i++)if(n%i===0){p=false;break}
+  if(p){if(c<8)SH[c]=fr(Math.pow(n,.5));SK[c]=fr(Math.pow(n,1/3));c++}n++}})();
+function sha256(str){const b=new TextEncoder().encode(str),len=b.length,nb=((len+9+63)>>6)<<6,m=new Uint8Array(nb);
+ m.set(b);m[len]=0x80;const dv=new DataView(m.buffer),bits=len*8;dv.setUint32(nb-4,bits>>>0);dv.setUint32(nb-8,Math.floor(bits/4294967296));
+ const H=SH.slice(),W=new Uint32Array(64),r=(x,n)=>(x>>>n)|(x<<(32-n));
+ for(let o=0;o<nb;o+=64){for(let i=0;i<16;i++)W[i]=dv.getUint32(o+i*4);
+  for(let i=16;i<64;i++){const a=r(W[i-15],7)^r(W[i-15],18)^(W[i-15]>>>3),b=r(W[i-2],17)^r(W[i-2],19)^(W[i-2]>>>10);W[i]=(W[i-16]+a+W[i-7]+b)>>>0}
+  let a=H[0],bb=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+  for(let i=0;i<64;i++){const S1=r(e,6)^r(e,11)^r(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+SK[i]+W[i])>>>0,S0=r(a,2)^r(a,13)^r(a,22),mj=(a&bb)^(a&c)^(bb&c),t2=(S0+mj)>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=bb;bb=a;a=(t1+t2)>>>0}
+  H[0]=(H[0]+a)>>>0;H[1]=(H[1]+bb)>>>0;H[2]=(H[2]+c)>>>0;H[3]=(H[3]+d)>>>0;H[4]=(H[4]+e)>>>0;H[5]=(H[5]+f)>>>0;H[6]=(H[6]+g)>>>0;H[7]=(H[7]+h)>>>0}
+ return H.map(x=>x.toString(16).padStart(8,"0")).join("");}
+
+/* ===== Données & moteur ===== */
+const DATA=[{"id": 1, "type": "score", "title": "Décoder le vecteur", "cat": "Lecture CVSS 3.1", "pts": 100, "sev": "h", "story": "Lundi 8 h. Maëlle, ta cheffe d'équipe au CERT-Vigie, pose un ticket : « Le scanner sort ce vecteur pour une faille Windows du Patch Tuesday de novembre. Le client veut le score, pas le vecteur. Calcule-le à la main, je veux être sûre que tu saches d'où il sort. »", "cve": "Vecteur réel de CVE-2026-95956 (Windows, Patch Tuesday de novembre 2026).", "ask": "Score de base CVSS 3.1 (au dixième) :", "placeholder": "ex. 7.3", "hints": ["Scope inchangé (S:U) → Impact = 6,42 × ISS, avec ISS = 1 − (1−C)(1−I)(1−A). Exploitabilité = 8,22 × AV × AC × PR × UI.", "Poids utiles : AV:N = 0,85 ; AC:H = 0,44 ; PR:N = 0,85 ; UI:N = 0,85 ; C/I/A:H = 0,56. Le total est arrondi vers le haut au dixième.", "ISS = 1 − 0,44³ ≈ 0,915 → Impact ≈ 5,87. Exploitabilité ≈ 8,22×0,85×0,44×0,85×0,85 ≈ 2,22. Somme ≈ 8,09 → arrondi."], "lesson": "AC:H (condition de course, configuration précise…) fait tomber une faille « tout à High » sous la barre des 9. Le vecteur explique toujours pourquoi le score est ce qu'il est."}, {"id": 2, "type": "vector", "title": "Construire le vecteur", "cat": "Notation CVSS 3.1", "pts": 150, "sev": "c", "story": "Un éditeur publie un avis sans vecteur, juste une description. À toi de le scorer avant la réunion de 10 h :\n\nNimbusMail 9 — un attaquant distant, sans aucun compte ni action d'un utilisateur, envoie une requête forgée et exécute du code sur le serveur de messagerie. Confidentialité, intégrité et disponibilité du serveur totalement compromises. L'impact reste confiné au serveur vulnérable.", "cve": "Même profil que les RCE « pré-auth » critiques (ex. CVE-2026-33824, Windows IKE, CVSS 9,8, KEV). Reconstruis le vecteur attendu.", "ask": "Positionne les 8 métriques de base, puis soumets le vecteur.", "hints": ["« Distant » → AV:N. « Sans compte » → PR:N. « Sans action d'un utilisateur » → UI:N.", "« Impact confiné au serveur vulnérable » → la portée ne change pas : S:U.", "Les trois impacts sont totaux : C:H / I:H / A:H. Tu dois tomber sur 9,8."], "lesson": "C'est le profil « 9,8 » classique : réseau + aucune condition + trois impacts maximaux. Dès qu'une seule de ces cases baisse (PR:L, UI:R, un impact partiel), le score chute nettement."}, {"id": 3, "type": "findmetric", "title": "L'erreur du stagiaire", "cat": "Revue de notation", "pts": 150, "sev": "h", "metricsShown": ["AV", "AC", "PR", "UI", "S", "C", "I", "A"], "story": "Un autre stagiaire a scoré une élévation de privilèges locale et annonce fièrement « 9,8, critique ! ». Maëlle fronce les sourcils. La faille : un utilisateur déjà connecté en session sur la machine exploite un service local pour devenir root. Aucune interaction d'un tiers.\n\nIl a saisi ce vecteur — une seule métrique est fausse. Clique dessus.", "cve": "Rappel de profil : une privesc locale (ex. bugs noyau du Patch Tuesday) n'est pas AV:N. Le vecteur d'attaque change tout le score.", "ask": "Clique la métrique mal renseignée :", "hints": ["« Déjà connecté en session sur la machine » : par où arrive l'attaque ?", "Local = AV:L, pas AV:N. C'est ce qui sépare un ~7,8 d'un ~9,x."], "lesson": "La confusion AV:N / AV:L est l'erreur de notation la plus fréquente. « Exploitable par un utilisateur local » n'est jamais « réseau ». Résultat : 7,8 au lieu de 9,8 — et une priorisation faussée."}, {"id": 4, "type": "score", "title": "Quand la portée change", "cat": "Scope CVSS 3.1", "pts": 200, "sev": "c", "story": "Maëlle te tend un avis Oracle : une faille de la couche middleware permet, depuis le réseau et sans authentification, de prendre le contrôle non seulement du composant vulnérable mais aussi d'autres produits qui tournent autour. « Note bien le S », insiste-t-elle.", "cve": "Profil des 10.0 Oracle (ex. prise de contrôle d'Oracle Coherence, CVSS 3.1 = 10,0, portée changée).", "ask": "Score de base CVSS 3.1 (au dixième) :", "placeholder": "ex. 9.9", "hints": ["Portée changée (S:C) : le calcul de l'impact et les poids de PR changent, et la somme est multipliée par 1,08.", "Avec S:C, Impact = 7,52×(ISS−0,029) − 3,25×(ISS−0,02)¹⁵. Pour C/I/A tous High, ISS ≈ 0,915.", "Exploitabilité ≈ 3,89, Impact ≈ 6,05 → 1,08 × (6,05+3,89) ≈ 10,7 plafonné à 10,0."], "lesson": "S:C (portée changée) est le seul moyen d'atteindre 10,0 en 3.1. Il signifie que l'impact déborde hors du composant vulnérable — hyperviseur qui touche les VM, service qui compromet d'autres produits. C'est le signal « rupture d'isolation »."}, {"id": 5, "type": "order", "title": "Triage du lundi", "cat": "Priorisation", "pts": 200, "sev": "h", "story": "Cinq alertes, une seule équipe de patch. La politique du CERT-Vigie :\n\n1. Exploitée activement (catalogue KEV de la CISA) d'abord. Entre deux KEV, la plus exposée.\n2. Ensuite, probabilité d'exploitation (EPSS) décroissante.\n3. Un composant absent du parc passe toujours en dernier, quel que soit le CVSS.\n\nClique les fiches dans l'ordre de traitement.", "cve": "Le CVSS mesure la gravité théorique, pas le risque. Une 9,8 dormante pèse moins qu'une 6,5 exploitée en campagne : KEV et EPSS complètent le score.", "cards": [["A", "VIG-0412", "CVSS 9,8 · KEV non · EPSS 0,3 %", "Faille d'un serveur de fichiers interne, non exposé sur Internet."], ["B", "VIG-0418", "CVSS 6,5 · KEV oui · EPSS 41 %", "Usurpation dans le client mail, sur tous les postes, déjà utilisée en phishing."], ["C", "VIG-0421", "CVSS 8,6 · KEV oui · EPSS 93 %", "Contournement d'auth du VPN, exposé sur Internet."], ["D", "VIG-0430", "CVSS 7,5 · KEV non · EPSS 12 %", "Fuite de données d'une forge logicielle exposée sur Internet."], ["E", "VIG-0433", "CVSS 10,0 · KEV non · EPSS 0,1 %", "Module d'un produit installé nulle part chez nous."]], "ask": "Ordre de patch :", "hints": ["Deux fiches sont dans le KEV (B et C). Laquelle est exposée sur Internet ?", "Une fois les KEV placées, ignore le CVSS brut : seul l'EPSS départage A et D. Et E part en dernier (hors parc)."], "lesson": "KEV = « c'est déjà exploité ». EPSS = « ça risque de l'être sous 30 jours ». CVSS = « si ça l'est, c'est grave à quel point ». On priorise avec les trois plus le contexte du parc, jamais avec le CVSS seul."}, {"id": 6, "type": "mcq", "title": "CVSS contre EPSS", "cat": "Raisonnement", "pts": 150, "sev": "h", "story": "Jeudi, comité de crise. Deux failles, et le temps de n'en traiter qu'une avant le week-end :\n\n• FAILLE X : CVSS 9,8, publiée il y a 2 ans, aucun exploit public connu, EPSS 0,4 %, sur un logiciel de niche.\n• FAILLE Y : CVSS 6,5, EPSS 88 %, un module Metasploit vient de sortir, présente sur ton reverse proxy exposé.\n\nUn responsable tape du poing : « 9,8 contre 6,5, le choix est vite fait, on patche X ! »", "cve": "Cas d'école documenté par la communauté : une 6,5 activement exploitée est plus dangereuse en pratique qu'une 9,8 dormante.", "ask": "Que réponds-tu ?", "options": ["On patche Y en premier : l'EPSS élevé + l'exploit public + l'exposition en font le risque immédiat, malgré un CVSS plus bas.", "On patche X : 9,8 est toujours prioritaire sur 6,5, c'est la règle.", "On patche les deux en parallèle, le CVSS ne sert à rien.", "On attend le prochain scan pour trancher."], "hints": ["Le CVSS est une note de gravité intrinsèque, figée à la publication. Il ne dit rien de la probabilité d'exploitation aujourd'hui.", "Un module Metasploit + EPSS 88 % + exposition Internet = risque réel sous quelques jours."], "lesson": "Le CVSS répond à « à quel point c'est grave si c'est exploité ». L'EPSS répond à « quelle chance que ce soit exploité bientôt ». Prioriser sur le seul CVSS, c'est patcher la plus grosse étiquette, pas le plus gros risque."}, {"id": 7, "type": "mcq", "title": "La bonne tranche", "cat": "Severity rating", "pts": 100, "sev": "h", "story": "Le rapport client exige, à côté de chaque score, sa mention qualitative officielle (les tranches de sévérité CVSS 3.1). Une alerte affiche un score de base de 9,1.", "cve": "Exemple : CVE-2026-55040 (SharePoint, weak auth) est notée 9,1.", "ask": "Dans quelle tranche de sévérité CVSS 3.1 tombe un score de 9,1 ?", "options": ["Critique (9,0 – 10,0)", "Élevée / High (7,0 – 8,9)", "Moyenne (4,0 – 6,9)", "Faible (0,1 – 3,9)"], "hints": ["Les bornes 3.1 : 0,1–3,9 faible ; 4,0–6,9 moyenne ; 7,0–8,9 élevée ; 9,0–10,0 critique.", "9,1 ≥ 9,0."], "lesson": "Tranches 3.1 : Aucune (0,0), Faible (0,1–3,9), Moyenne (4,0–6,9), Élevée (7,0–8,9), Critique (9,0–10,0). Un 8,9 et un 9,0 changent de tranche pour un dixième — d'où l'importance de l'arrondi vers le haut."}, {"id": 8, "type": "mcq", "title": "Passage à la 4.0", "cat": "CVSS 4.0", "pts": 150, "sev": "h", "story": "Maëlle prépare la migration des rapports vers CVSS 4.0. « Beaucoup croient que c'est juste la 3.1 avec de nouvelles lettres. Qu'est-ce qui change vraiment ? »", "cve": "CVSS 4.0 est la version en cours de déploiement sur les avis récents ; comprendre ses nouveautés fait partie du métier.", "ask": "Quelle affirmation sur CVSS 4.0 est correcte ?", "options": ["Elle remplace la métrique unique « Scope » par des impacts distincts sur le système vulnérable et sur les systèmes en aval, et ajoute des métriques Supplémentaires (ex. automatisable, récupération).", "Elle supprime complètement la notion de vecteur d'attaque.", "Elle plafonne désormais tous les scores de base à 9,0.", "Elle fusionne confidentialité, intégrité et disponibilité en une seule note."], "hints": ["La 4.0 distingue l'impact sur le Vulnerable System (VC/VI/VA) de l'impact sur le Subsequent System (SC/SI/SA).", "Elle ajoute aussi des métriques Threat (dont l'exploitabilité) et Supplemental, pour coller au risque réel."], "lesson": "CVSS 4.0 : plus de « Scope » binaire, mais impacts séparés Vulnerable / Subsequent System, une métrique Attack Requirements (AT) à côté de la complexité, et des groupes Threat et Supplemental. Objectif affiché : réduire l'empilement de 9,8 et mieux refléter le risque."}, {"id": 9, "type": "score", "title": "Le filtre qui ne protège rien", "cat": "Application CVSS", "pts": 200, "sev": "c", "story": "Un routeur SessionRouter : un compte « opérateur » (droits limités), à distance et sans action d'un tiers, injecte une commande et passe root sur l'appareil. Confidentialité, intégrité, disponibilité de l'appareil : tout y passe, mais l'impact reste sur l'appareil. Quel score ?", "cve": "Inspiré de CVE-2026-103406 (injection de commande OS, Juniper Session Smart Router, catalogue KEV).", "ask": "Score de base CVSS 3.1 (au dixième) :", "placeholder": "ex. 8.8", "hints": ["Tout comme le défi 2, mais avec PR:L au lieu de PR:N (il faut un compte opérateur).", "PR:L (scope inchangé) = 0,62 au lieu de 0,85. Ça fait tomber le 9,8 d'un cran.", "Exploitabilité ≈ 8,22×0,85×0,77×0,62×0,85 ≈ 2,84 ; Impact ≈ 5,87 → ≈ 8,7, arrondi à 8,8."], "lesson": "Passer de PR:N à PR:L coûte à peu près un point (9,8 → 8,8). En pratique une injection « authentifiée » reste critique : un compte à faibles droits se vole ou se devine facilement. Le CVSS sous-estime souvent ce cas — d'où le contexte."}, {"id": 10, "type": "order", "title": "Boss final — le classement", "cat": "Synthèse", "pts": 300, "sev": "c", "story": "Vendredi, 17 h. Cinq vecteurs bruts tombent d'un coup. Maëlle veut un classement par score de base CVSS 3.1 décroissant, sur-le-champ. Pas d'outil en ligne, tu connais la musique maintenant.\n\nClique les fiches de la plus haute à la plus basse.", "cve": "Les cinq vecteurs reprennent les profils vus cette semaine. À toi de les ordonner de tête, ou presque.", "cards": [["A", "AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H", "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H", "Portée changée, tout maximal."], ["B", "AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", "Pré-auth, portée inchangée."], ["C", "AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H", "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H", "Authentifié faible."], ["D", "AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H", "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H", "Privesc locale."], ["E", "AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N", "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N", "Conditions + interaction, impact partiel."]], "ask": "Classement décroissant :", "hints": ["A a la portée changée → 10,0. B est le 9,8 pré-auth. C perd sur PR:L (8,8). D perd en plus sur AV:L (7,8).", "E cumule AC:H, UI:R et des impacts faibles → score le plus bas de loin."], "lesson": "Un bon analyste lit l'ordre de grandeur d'un vecteur sans calculatrice : réseau > local, pré-auth > authentifié, portée changée = plafond, impacts partiels = chute. Le calcul exact confirme l'intuition, il ne la remplace pas."}], ANS={"1": "f33b358fe0b8d76294c1eb001e89cc396d534d8d1e82bc59554f091f2bb50a6a", "2": "bbc5fd38be3cd99c2e22f0cb4698ff22d8d9b49ad326af0cc72a6d7cd563b763", "3": "615d25d96cf512a9091f7c126622a25b38f011af75f34fdbc923f9c647150b59", "4": "38538552c6d369636a6879431c5eea2d9abb3af7621914a39d29cb309f090a8c", "5": "e9a9f6e3f2815b5df349abbd8c17f44a14a9e4cab9014e048c24f453ff21c055", "6": "3c1aecb5c91b934786329a61dd63d181bd5a64bf74da9bcf6fda6e82fdf182dc", "7": "c88748c2198f17bcfdcded8dd7696e585817f647a6352d202f724c11811fe2b0", "8": "8febcfe2bb8fd22bc173d6116d74dc9b2c31ef8e3343751cdb5e273a0a6753d7", "9": "ac5faa0f605634c5a2a231e622fd21e82acecc100100886b4ed93fee1c66dd33", "10": "442d308bcbcec8c540714158ba4b9be0ba008fd4d4483518f1a74c89857fbd9a"}, FLAGH={"1": "728ccc7645042cbce7fa5c83bd6fe9b207412b4f75210b9387507fdfddc8b8b5", "2": "f8969d59576885a48c4f130a38cc24fe81b8ddb4041db85f6b52bc06c33bc423", "3": "c3c4e7dc0f92247a35118f823ca553c195a5f059e8a4483901660ffa996629d5", "4": "b795dbd58f33e19fd516381e4dce8513d45fb595d32cf05275ee048610393d8f", "5": "75692b36007de95fa8a3c1cee4fadb54f76939a49f0e1d455975bf38a4994dee", "6": "bd422e20f5503727f9d759324deb93c8cb7224e1d2a82fc8b00990f95806f19c", "7": "14ee67834400d167ab425d9d9e3d3f7788691cb647cbc73c57d6f6526d844c66", "8": "777ad8d3734c016505093f4e77ada44df43a94e622f953f730276a444bfe03ed", "9": "a1db3d83561a6731168477da522ac3de76b6fd5e97bac30ae94f9ba226f2e66f", "10": "3967f78511b7ac080dcfb7dacdeacf9ddfb663a0621cf53f5479fe1fa408f1f2"};
+const derive=(id,canon)=>"SCORE{"+sha256("score10:"+id+":"+canon).slice(0,16)+"}";
+const ansOk=(id,v)=>sha256("ans:"+id+":"+v)===ANS[id];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=(s,el=document)=>el.querySelector(s);
+const TOTAL=DATA.reduce((a,c)=>a+c.pts,0);
+let solved={};try{solved=JSON.parse(localStorage.getItem("score10")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("score10",JSON.stringify(solved))}catch(e){}};
+let cur=-1;
+
+/* CVSS 3.1 (miroir du build) */
+function cvss31(v){const m={};v.replace(/^CVSS:3\.1\//,"").split("/").forEach(x=>{const[k,val]=x.split(":");m[k]=val});
+ const W={AV:{N:.85,A:.62,L:.55,P:.2},AC:{L:.77,H:.44},UI:{N:.85,R:.62},CIA:{H:.56,L:.22,N:0}};
+ if(["AV","AC","PR","UI","S","C","I","A"].some(k=>!m[k]))return null;
+ const ch=m.S==="C",PR={N:.85,L:ch?.68:.62,H:ch?.5:.27}[m.PR];
+ const iss=1-(1-W.CIA[m.C])*(1-W.CIA[m.I])*(1-W.CIA[m.A]);
+ const imp=ch?7.52*(iss-.029)-3.25*Math.pow(iss-.02,15):6.42*iss;
+ const ex=8.22*W.AV[m.AV]*W.AC[m.AC]*PR*W.UI[m.UI];
+ const ru=x=>{const i=Math.round(x*100000);return i%10000===0?i/100000:(Math.floor(i/10000)+1)/10};
+ if(imp<=0)return 0;return ch?ru(Math.min(1.08*(imp+ex),10)):ru(Math.min(imp+ex,10));}
+const sev=s=>s===0?"Aucune":s<4?"Faible":s<7?"Moyenne":s<9?"Élevée":"Critique";
+
+function toast(t,k){const d=document.createElement("div");d.className="toast "+(k||"");d.textContent=t;document.body.appendChild(d);setTimeout(()=>{d.style.opacity=0;setTimeout(()=>d.remove(),300)},2300)}
+function updateProg(){const done=Object.keys(solved).length,pts=DATA.filter(c=>solved[c.id]).reduce((a,c)=>a+c.pts,0);
+ $("#pts").textContent=pts+" pts";$("#cnt").textContent=done+"/"+DATA.length;$("#barI").style.width=(pts/TOTAL*100)+"%"}
+function submitFlag(f){f=(f||"").trim();if(!f)return;const h=sha256(f);const id=Object.keys(FLAGH).find(k=>FLAGH[k]===h);
+ if(!id){toast("Drapeau invalide","bad");return}if(solved[id]){toast("Déjà validé");return}
+ const c=DATA.find(x=>x.id==id);solved[id]=Date.now();save();toast("Drapeau validé · +"+c.pts+" pts","good");renderNav();updateProg();if(cur==id)open(id)}
+function reveal(el,flag,msg){const d=document.createElement("div");d.className="flag";
+ d.innerHTML=(msg?`<span>${esc(msg)} </span>`:"")+`<code>${esc(flag)}</code><button class="pri">Valider ce drapeau</button>`;
+ d.querySelector("button").onclick=()=>submitFlag(flag);el.appendChild(d)}
+function hints(l){return(l||[]).map((h,i)=>`<details class="hint"><summary>Indice ${i+1}</summary><div>${h}</div></details>`).join("")}
+
+function renderNav(){const n=$("#nav");
+ n.innerHTML=`<h4>Défis</h4><div class="ch ${cur===-1?"on":""}" data-h="1"><span class="n">★</span><div class="t">Briefing<small>CERT-Vigie</small></div></div>`+
+  DATA.map(c=>`<div class="ch ${solved[c.id]?"done":""} ${cur==c.id?"on":""}" data-id="${c.id}"><span class="n">${solved[c.id]?"✓":c.id}</span><div class="t">${esc(c.title)}<small>${esc(c.cat)}</small></div><span class="p">${c.pts}</span></div>`).join("");
+ n.querySelectorAll(".ch").forEach(el=>el.onclick=()=>el.dataset.h?home():open(+el.dataset.id));}
+
+function head(c){return `<div class="meta"><span class="tag">#${c.id}</span><span class="tag ${c.sev}">${c.sev==="c"?"Critique":"Élevée"}</span><span class="tag">${esc(c.cat)}</span><span class="tag">${c.pts} pts</span>${solved[c.id]?'<span class="tag" style="color:var(--ok);border-color:#23552f">résolu ✓</span>':""}</div>`+
+  `<div class="story">${esc(c.story)}</div><div class="cve">${c.cve}</div>`;}
+function foot(c){return hints(c.hints)+`<div class="lesson"><b>À retenir — </b>${c.lesson}</div>`;}
+
+function home(){cur=-1;renderNav();$("#main").innerHTML=`<div class="home"><h1>Briefing — opération « Score 10.0 »</h1>
+ <div class="story">Tu rejoins le CERT-Vigie pour une semaine. Pas de machine à pirater ici : ton arme, c'est la lecture d'un vecteur CVSS. Chaque défi est une situation réelle du triage de vulnérabilités, calquée sur de vraies CVE du dernier Patch Tuesday. Décode, note, priorise — et gagne le drapeau.</div>
+ <div class="box"><div class="ask">Comment ça marche</div><ul>
+ <li>Résous le défi (calcul, construction de vecteur, classement…). Un drapeau <code>SCORE{...}</code> apparaît.</li>
+ <li>Clique « Valider ce drapeau » ou colle-le dans la barre du haut.</li>
+ <li>Ta progression est gardée dans ce navigateur. ${DATA.length} défis, ${TOTAL} points.</li>
+ </ul></div>
+ <div class="cve" style="margin-top:14px">Toutes les entreprises, URL et comptes sont fictifs. Les CVE citées sont publiques ; aucune technique d'exploitation n'est fournie — on travaille le <b>scoring</b> et la <b>priorisation</b>, pas l'intrusion.</div>
+ <div class="row" style="margin-top:16px"><button class="pri" onclick="open(1)">Commencer le défi 1 →</button></div></div>`;}
+
+function open(id){const c=DATA.find(x=>x.id==id);if(!c)return;cur=id;renderNav();const m=$("#main");
+ m.innerHTML=`<h1>${esc(c.title)}</h1>`+head(c)+`<div class="box"><div class="ask">${esc(c.ask)}</div><div id="work"></div><div id="out"></div></div>`+foot(c);
+ const work=$("#work"),out=$("#out");
+ const win=canon=>{out.innerHTML="";reveal(out,derive(c.id,canon),"Correct.")};
+ const nope=msg=>{out.innerHTML=`<p class="err">${esc(msg||"Pas tout à fait. Reprends les indices.")}</p>`};
+
+ if(c.type==="score"){
+  work.innerHTML=`<div class="row"><input id="sc" placeholder="${esc(c.placeholder||"ex. 8.1")}" style="width:120px"><button class="pri" id="go">Vérifier</button></div>`;
+  $("#go",work).onclick=()=>{const v=$("#sc",work).value.trim().replace(",",".");if(!v)return;ansOk(c.id,v)?win(v):nope("Ce n'est pas ce score. Reprends l'exploitabilité, puis l'impact.")};
+ }
+ else if(c.type==="vector"){
+  const M=[["AV","Vecteur d'attaque",[["N","Réseau"],["A","Adjacent"],["L","Local"],["P","Physique"]]],["AC","Complexité",[["L","Faible"],["H","Élevée"]]],["PR","Privilèges requis",[["N","Aucun"],["L","Faibles"],["H","Élevés"]]],["UI","Interaction",[["N","Aucune"],["R","Requise"]]],["S","Portée",[["U","Inchangée"],["C","Changée"]]],["C","Confidentialité",[["N","Aucun"],["L","Faible"],["H","Élevé"]]],["I","Intégrité",[["N","Aucun"],["L","Faible"],["H","Élevé"]]],["A","Disponibilité",[["N","Aucun"],["L","Faible"],["H","Élevé"]]]];
+  const st={AV:"L",AC:"H",PR:"H",UI:"R",S:"U",C:"N",I:"N",A:"N"};
+  work.innerHTML=`<div id="calc" class="mbtns">${M.map(([k,l,o])=>`<div class="metric"><span>${l} (${k})</span><div class="row">${o.map(([v,t])=>`<button data-k="${k}" data-v="${v}">${v} · ${t}</button>`).join("")}</div></div>`).join("")}</div>
+   <div class="row" style="margin-top:12px;justify-content:space-between"><code class="vec" id="vec"></code><div><span class="score" id="scv">–</span> <span style="color:var(--muted)" id="svv"></span></div></div>
+   <div class="row" style="margin-top:10px"><button class="pri" id="go">Soumettre ce vecteur</button></div>`;
+  const vec=()=>"CVSS:3.1/"+M.map(([k])=>k+":"+st[k]).join("/");
+  const up=()=>{work.querySelectorAll("#calc button").forEach(b=>b.classList.toggle("sel",st[b.dataset.k]===b.dataset.v));const v=vec(),s=cvss31(v);$("#vec",work).textContent=v;$("#scv",work).textContent=s.toFixed(1);$("#svv",work).textContent=sev(s)};
+  $("#calc",work).onclick=e=>{const b=e.target.closest("button");if(!b)return;st[b.dataset.k]=b.dataset.v;up()};up();
+  $("#go",work).onclick=()=>{const v=vec();ansOk(c.id,v)?win(v):nope("Au moins une métrique ne colle pas à la description.")};
+ }
+ else if(c.type==="findmetric"){
+  const names={AV:"Vecteur d'attaque",AC:"Complexité",PR:"Privilèges",UI:"Interaction",S:"Portée",C:"Confidentialité",I:"Intégrité",A:"Disponibilité"};
+  const parts=c.vectorShown||c.metricsShown;
+  work.innerHTML=`<p class="vec">CVSS:3.1/…</p><div class="mbtns row">${c.metricsShown.map(k=>`<button data-k="${k}">${k} · ${names[k]}</button>`).join("")}</div>`;
+  work.querySelector(".mbtns").onclick=e=>{const b=e.target.closest("button");if(!b)return;ansOk(c.id,b.dataset.k)?win(b.dataset.k):nope("Non, cette métrique est correcte. Relis la description.")};
+ }
+ else if(c.type==="order"){
+  let ord=[];const draw=()=>{work.innerHTML=`<div class="cards" id="cd">${c.cards.map(([k,n,meta,t])=>{const i=ord.indexOf(k);return `<div class="card ${i>=0?"picked":""}" data-k="${k}">${i>=0?`<span class="rk">${i+1}</span>`:""}<h5>${esc(k)} · ${esc(n)}</h5><div class="vec" style="font-size:12px;color:var(--muted)">${esc(meta)}</div><div style="margin-top:6px">${esc(t)}</div></div>`}).join("")}</div>
+    <div class="row" style="margin-top:12px"><code id="ordL">Ordre : —</code><button id="rst">Recommencer</button><button class="pri" id="go">Soumettre</button></div>`;
+   $("#ordL",work).textContent="Ordre : "+(ord.join(" → ")||"—");
+   $("#cd",work).onclick=e=>{const el=e.target.closest(".card");if(!el||ord.includes(el.dataset.k))return;ord.push(el.dataset.k);draw()};
+   $("#rst",work).onclick=()=>{ord=[];out.innerHTML="";draw()};
+   $("#go",work).onclick=()=>{if(ord.length<c.cards.length){nope("Classe toutes les fiches.");return}const v=ord.join("");ansOk(c.id,v)?win(v):nope("Ce n'est pas le bon ordre. Relis la politique.")};};
+  draw();
+ }
+ else if(c.type==="mcq"){
+  let pick=-1;work.innerHTML=c.options.map((o,i)=>`<label class="opt" data-i="${i}"><input type="radio" name="o" value="${i}"> ${esc(o)}</label>`).join("")+`<div class="row" style="margin-top:8px"><button class="pri" id="go">Répondre</button></div>`;
+  work.querySelectorAll(".opt").forEach(l=>l.onclick=()=>{pick=+l.dataset.i;work.querySelectorAll(".opt").forEach(x=>x.classList.toggle("pick",x===l))});
+  $("#go",work).onclick=()=>{if(pick<0){nope("Choisis une réponse.");return}ansOk(c.id,String(pick))?win(String(pick)):nope("Mauvaise réponse — regarde ce que le CVSS mesure, et ce qu'il ne mesure pas.")};
+ }
+ if(solved[c.id])out.innerHTML=`<p class="ok">Déjà résolu. Drapeau : <code>${esc(derive(c.id,"__done__"))?"":""}</code></p>`,out.innerHTML=`<p class="ok">✓ Défi déjà validé.</p>`;
+}
+
+$("#subF").onsubmit=e=>{e.preventDefault();submitFlag($("#subI").value);$("#subI").value=""};
+renderNav();updateProg();
+if(Object.keys(solved).length&&Object.keys(solved).length<DATA.length){const next=DATA.find(c=>!solved[c.id]);open(next?next.id:1)}else home();
+window.open=open;
+</script>
+</body>
+</html>
