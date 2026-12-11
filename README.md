@@ -6,7 +6,7 @@ Thème : tu rejoins le « CERT-Vigie » pour une semaine de triage.
 
 ## Jouer
 
-Ouvre `index.html` dans un navigateur, ou via GitHub Pages. Aucune dépendance, aucun serveur : tout est en HTML/CSS/JS, y compris un SHA-256 maison pour la validation des drapeaux (fonctionne même en `file://`). La progression est sauvegardée dans le navigateur.
+Ouvre `index.html` dans un navigateur, ou via GitHub Pages. Aucune dépendance, aucun serveur : tout est en HTML/CSS/JS, y compris un SHA-256 maison pour la validation des drapeaux (fonctionne même en `file://`). La progression est sauvegardée dans le navigateur. liens web du site  https://vbenji23.github.io/score-10-cvss-ctf/
 
 ## Ce qu'on travaille
 
